@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>To-Do List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        th,
+        td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f4f4f4;
+        }
+
+        form>* {
+            margin: 6px 6px 6px 0;
+        }
+
+        .small {
+            font-size: 0.9rem;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>My To-Do List</h1>
+
+    <form id="taskForm">
+        <input type="text" id="description" placeholder="Description" required style="width:40%;" />
+        <input type="datetime-local" id="due_date" />
+        <select id="priority">
+            <option value="High">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+        </select>
+        <label><input type="checkbox" id="completed" /> Completed</label>
+        <button type="submit">Add Task</button>
+    </form>
+
+    <div id="message" class="small"></div>
+
+    <table id="tasksTable">
+        <thead>
+            <tr>
+                <th>id</th>
+                <th>description</th>
+                <th>due_date</th>
+                <th>completed</th>
+                <th>priority</th>
+                <th>created_at</th>
+                <th>updated_at</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        async function fetchTasks() {
+            const res = await fetch('/api/tasks');
+            const tasks = await res.json();
+            const tbody = document.querySelector('#tasksTable tbody');
+            tbody.innerHTML = '';
+            for (const t of tasks) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+      <td>${t.id}</td>
+      <td>${escapeHtml(t.description || '')}</td>
+      <td>${t.due_date || ''}</td>
+      <td>${t.completed ? '✅' : '❌'}</td>
+      <td>${escapeHtml(t.priority || '')}</td>
+      <td>${t.created_at || ''}</td>
+      <td>${t.updated_at || ''}</td>
+    `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        document.getElementById('taskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const description = document.getElementById('description').value.trim();
+            const dueRaw = document.getElementById('due_date').value;
+            let due_value = null;
+            if (dueRaw) {
+
+                due_value = dueRaw.replace('T', ' ') + ':00';
+            }
+            const priority = document.getElementById('priority').value;
+            const completed = document.getElementById('completed').checked;
+
+            const body = {
+                description,
+                due_date: due_value,
+                priority,
+                completed
+            };
+
+            const res = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                document.getElementById('message').textContent = 'Task added.';
+
+                document.getElementById('description').value = '';
+                document.getElementById('due_date').value = '';
+                document.getElementById('completed').checked = false;
+
+                fetchTasks();
+            } else {
+                const err = await res.text();
+                document.getElementById('message').textContent = 'Error: ' + err;
+            }
+        });
+
+        fetchTasks();
+    </script>
+</body>
+
+</html>
