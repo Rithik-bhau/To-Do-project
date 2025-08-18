@@ -10,17 +10,17 @@ I created this project to learn the fundamentals of web development with Python.
 
 To-Do-project/
 ├── app/
-│   ├── __init__.py          # Where you initialize the Flask app and register blueprints
-│   ├── routes.py            # For website pages (like serving index.html)
-│   ├── api/                 # <--- New folder for your API
-│   │   ├── __init__.py      # Defines the API blueprint
-│   │   └── routes.py        # Contains all your API endpoint logic (e.g., /api/tasks)
+│   ├── __init__.py
+│   ├── routes.py
+│   ├── api/
+│   │   ├── __init__.py
+│   │   └── routes.py
 │   ├── static/
 │   │   └── css/
 │   │       └── style.css
 │   └── templates/
 │       └── index.html
-├── run.py                     # Script to run the application
+├── run.py
 ├── requirements.txt
 └── README.md
 
